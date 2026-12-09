@@ -103,11 +103,14 @@ describe("applyPassthroughSuffixThinking — Gemini envelope wires", () => {
     expect(original.request.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
   });
 
-  it("skips a Claude model on the antigravity envelope (format the wire cannot carry)", () => {
-    const body = { ...envelope(), model: "claude-sonnet-5-5" };
-    const before = structuredClone(body);
-    expect(applyPassthroughSuffixThinking("antigravity", "claude-sonnet-5-5(high)", body, "antigravity")).toBeNull();
-    expect(body).toEqual(before);
+  // v0.5.128 (109e4816): Antigravity carries a Claude model's thinking as Gemini
+  // thinkingConfig, so resolveFormat maps claude-adaptive → gemini-level on that wire.
+  it("maps a Claude model on the antigravity envelope to Gemini thinkingConfig", () => {
+    const original = { ...envelope(), model: "claude-sonnet-5-5" };
+    const body = { ...original };
+    expect(applyPassthroughSuffixThinking("antigravity", "claude-sonnet-5-5(high)", body, "antigravity")).toBe("gemini-level");
+    expect(body.request.generationConfig.thinkingConfig.thinkingLevel).toBe("high");
+    expect(original.request.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
   });
 
   it("ignores wires it does not handle", () => {

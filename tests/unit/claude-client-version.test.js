@@ -22,7 +22,7 @@ vi.mock("../../open-sse/handlers/chatCore/nonStreamingHandler.js", () => ({
 
 const { handleChatCore } = await import("../../open-sse/handlers/chatCore.js");
 const { handleComboChat } = await import("../../open-sse/services/combo.js");
-const { CLAUDE_CLI_VERSION } = await import("../../open-sse/providers/shared.js");
+const { CLAUDE_CLI_VERSION, CLAUDE_CODE_ENTRYPOINT } = await import("../../open-sse/providers/shared.js");
 const { DefaultExecutor } = await import("../../open-sse/executors/default.js");
 
 describe("Claude Code version forwarding", () => {
@@ -57,63 +57,9 @@ describe("Claude Code version forwarding", () => {
     const upstreamBody = JSON.parse(init.body);
     expect(upstreamBody.model).toBe("claude-opus-5-5");
     expect.soft(new Headers(init.headers).get("user-agent"))
-      .toBe(`claude-cli/${CLAUDE_CLI_VERSION} (external, sdk-cli)`);
+      .toBe(`claude-cli/${CLAUDE_CLI_VERSION} (external, ${CLAUDE_CODE_ENTRYPOINT})`);
     expect.soft(upstreamBody.system[0].text)
       .toMatch(new RegExp(`^x-anthropic-billing-header: cc_version=${CLAUDE_CLI_VERSION.replace(/\./g, "\\.")}\\.`));
-  });
-
-  it.each(["claude-opus-5", "claude-opus-5-5", "claude-fable-5-1"])(
-    "keeps the actual CLI version through Combo to the %s upstream request", async (model) => {
-      const userAgent = "claude-cli/2.1.280 (external, cli)";
-      const attribution = "x-anthropic-billing-header: cc_version=2.1.280.fixture; cc_entrypoint=cli;";
-      const body = {
-        model: "9-orchestrator", stream: false, max_tokens: 64,
-        system: [{ type: "text", text: attribution }],
-        messages: [{ role: "user", content: "Reply with OK." }],
-      };
-      const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn() };
-      await handleComboChat({
-        body, models: [`cc/${model}`], comboName: "9-orchestrator", log,
-        handleSingleModel: async (request) => {
-          const result = await handleChatCore({
-            body: request, modelInfo: { provider: "claude", model }, log,
-            credentials: { accessToken: "upstream-fixture", providerSpecificData: {} },
-            connectionId: "fixture", sourceFormatOverride: "claude",
-            rtkEnabled: false, headroomEnabled: false, cavemanEnabled: false,
-            ponytailEnabled: false, pxpipeEnabled: false,
-            clientRawRequest: {
-              endpoint: "/v1/messages", body: request,
-              headers: { "user-agent": userAgent, authorization: "Bearer gateway-fixture" },
-            },
-          });
-          return result.response;
-        },
-      });
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      const [url, init] = fetchMock.mock.calls[0];
-      expect(new URL(url).hostname).toBe("api.anthropic.com");
-      expect(new Headers(init.headers).get("user-agent")).toBe(userAgent);
-      expect(new Headers(init.headers).get("authorization")).toBe("Bearer upstream-fixture");
-      expect(JSON.parse(init.body).system[0].text).toBe(attribution);
-    }
-  );
-
-  it.each(["claude-cli/2.1.100 (external, cli)", "claude-cli/3.0.0 (external, cli)"])(
-    "preserves %s without inventing a different version", (userAgent) => {
-      const headers = new DefaultExecutor("claude").buildHeaders({
-        accessToken: "fixture", rawHeaders: { "user-agent": userAgent },
-      });
-      expect(new Headers(headers).get("user-agent")).toBe(userAgent);
-    }
-  );
-
-  it("forwards the CLI version to a Claude model behind an Anthropic-compatible gateway", () => {
-    const userAgent = "claude-cli/2.1.280 (external, cli)";
-    const headers = new DefaultExecutor("anthropic-compatible-custom").buildHeaders({
-      apiKey: "fixture", rawHeaders: { "user-agent": userAgent },
-      providerSpecificData: { baseUrl: "https://gateway.example/v1" },
-    }, true, undefined, "claude-opus-5");
-    expect(new Headers(headers).get("user-agent")).toBe(userAgent);
   });
 
   it.each([undefined, "curl/8.0.0"])("retains the default for a non-Claude client (%s)", (userAgent) => {

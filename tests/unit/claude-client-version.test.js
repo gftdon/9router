@@ -23,6 +23,7 @@ vi.mock("../../open-sse/handlers/chatCore/nonStreamingHandler.js", () => ({
 const { handleChatCore } = await import("../../open-sse/handlers/chatCore.js");
 const { handleComboChat } = await import("../../open-sse/services/combo.js");
 const { CLAUDE_CLI_VERSION, CLAUDE_CODE_ENTRYPOINT } = await import("../../open-sse/providers/shared.js");
+const { getClaudeCliVersion } = await import("../../open-sse/utils/claudeCliVersion.js");
 const { DefaultExecutor } = await import("../../open-sse/executors/default.js");
 
 describe("Claude Code version forwarding", () => {
@@ -61,6 +62,52 @@ describe("Claude Code version forwarding", () => {
     expect.soft(upstreamBody.system[0].text)
       .toMatch(new RegExp(`^x-anthropic-billing-header: cc_version=${CLAUDE_CLI_VERSION.replace(/\./g, "\\.")}\\.`));
   });
+
+  // Since v0.5.128 the gateway presents one fingerprint per OAuth account and
+  // rebuilds the billing line; LP-004 keeps a newer native client's version in it.
+  it.each(["claude-opus-5", "claude-opus-5-5", "claude-fable-5-1"])(
+    "keeps a newer native CLI version through Combo to the %s upstream request", async (model) => {
+      const [major, minor, patch] = CLAUDE_CLI_VERSION.split(".").map(Number);
+      const clientVersion = `${major}.${minor}.${patch + 2}`;
+      const userAgent = `claude-cli/${clientVersion} (external, cli)`;
+      const attribution = `x-anthropic-billing-header: cc_version=${clientVersion}.fixture; cc_entrypoint=cli;`;
+      const body = {
+        model: "9-orchestrator", stream: false, max_tokens: 64,
+        metadata: { user_id: JSON.stringify({ session_id: "fixture-session" }) },
+        system: [{ type: "text", text: attribution }],
+        messages: [{ role: "user", content: "Reply with OK." }],
+      };
+      const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn() };
+      await handleComboChat({
+        body, models: [`cc/${model}`], comboName: "9-orchestrator", log,
+        handleSingleModel: async (request) => {
+          const result = await handleChatCore({
+            body: request, modelInfo: { provider: "claude", model }, log,
+            credentials: { accessToken: "sk-ant-oat-upstream-fixture", providerSpecificData: {} },
+            connectionId: "fixture", sourceFormatOverride: "claude",
+            rtkEnabled: false, headroomEnabled: false, cavemanEnabled: false,
+            ponytailEnabled: false, pxpipeEnabled: false,
+            clientRawRequest: {
+              endpoint: "/v1/messages", body: request,
+              headers: {
+                "user-agent": userAgent, "x-app": "cli", "anthropic-beta": "claude-code-20250219",
+                authorization: "Bearer gateway-fixture",
+              },
+            },
+          });
+          return result.response;
+        },
+      });
+      const calls = fetchMock.mock.calls.filter(([url]) => new URL(url).pathname.startsWith("/v1/messages"));
+      expect(calls).toHaveLength(1);
+      const [url, init] = calls[0];
+      expect(new URL(url).hostname).toBe("api.anthropic.com");
+      expect(new Headers(init.headers).get("authorization")).toBe("Bearer sk-ant-oat-upstream-fixture");
+      expect(getClaudeCliVersion()).toBe(clientVersion);
+      expect(JSON.parse(init.body).system[0].text)
+        .toMatch(new RegExp(`^x-anthropic-billing-header: cc_version=${clientVersion.replace(/\./g, "\\.")}\\.`));
+    }
+  );
 
   it.each([undefined, "curl/8.0.0"])("retains the default for a non-Claude client (%s)", (userAgent) => {
     const executor = new DefaultExecutor("claude");

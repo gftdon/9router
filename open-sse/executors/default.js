@@ -9,7 +9,7 @@ import { buildKiroIdentityHeaders } from "../shared/kiroIdentity.js";
 import { proxyAwareFetch } from "../utils/proxyFetch.js";
 import { injectReasoningContent } from "../utils/reasoningContentInjector.js";
 import { stripUnsupportedParams } from "../translator/concerns/paramSupport.js";
-import { extractClaudeSessionIdFromUserId, finalizeClaudeRequest, applyClaudeRequestHeaders, isOfficialAnthropicBase, needsClaudeIdentity, ensureClaudeAccountIdentity } from "../utils/claudeCloaking.js";
+import { extractClaudeSessionIdFromUserId, finalizeClaudeRequest, applyClaudeRequestHeaders, isOfficialAnthropicBase, needsClaudeIdentity, ensureClaudeAccountIdentity, noteNativeClaudeClientVersion } from "../utils/claudeCloaking.js";
 import { wantsGeminiLongDecode, withGeminiLongDecode } from "../utils/geminiLongDecode.js";
 
 // Auth header descriptors — derived from registry transport.auth, fallback to hardcoded defaults.
@@ -102,6 +102,11 @@ export class DefaultExecutor extends BaseExecutor {
   async execute(args) {
     if (needsClaudeIdentity(this.provider, this.config.format, args.credentials)) {
       await ensureClaudeAccountIdentity(args.credentials, args.proxyOptions, args.log);
+    }
+    // LP-004: keep a newer native Claude Code client's version (UA + billing line).
+    if (this.provider === "claude" || needsClaudeIdentity(this.provider, this.config.format, args.credentials)) {
+      const raised = noteNativeClaudeClientVersion(args.credentials?.rawHeaders, args.body);
+      if (raised) args.log?.info?.("CLAUDE", `gateway Claude CLI version raised to ${raised} by a native client`);
     }
     const result = await super.execute(args);
     if (this.config.format !== "gemini" || !result?.response?.ok) return result;

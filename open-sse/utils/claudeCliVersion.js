@@ -34,9 +34,38 @@ export function setClaudeCliFallback(version) {
   if (VERSION_RE.test(version) && cmp(version, fallback) > 0) fallback = version;
 }
 
+// LP-004: a confirmed native Claude Code client can run ahead of the cached npm
+// "latest" (the `next` channel, or an update inside the 6h cache window). Raising
+// the gateway version to the client's keeps UA and billing cc_version one
+// fingerprint and keeps a model gated on the newer version from answering
+// "claude_code_version_too_old". The client value lives apart from npm/bundled
+// and the bound is measured from npm/bundled only, so repeated requests cannot
+// ratchet it: same major, at most the next minor line, at most
+// MAX_CLIENT_PATCH_LEAD patches ahead on the current line.
+const MAX_CLIENT_PATCH_LEAD = 50;
+let clientVersion = null;
+
+function trustedVersion() {
+  return current && cmp(current, fallback) > 0 ? current : fallback;
+}
+
+// Returns the new version when it was raised, otherwise null.
+export function raiseClaudeCliVersion(version) {
+  if (pinned || typeof version !== "string" || !VERSION_RE.test(version)) return null;
+  if (cmp(version, getClaudeCliVersion()) <= 0) return null;
+  const [major, minor, patch] = version.split(".").map(Number);
+  const [baseMajor, baseMinor, basePatch] = trustedVersion().split(".").map(Number);
+  if (major !== baseMajor) return null;
+  if (minor === baseMinor ? patch - basePatch > MAX_CLIENT_PATCH_LEAD
+    : minor !== baseMinor + 1 || patch > MAX_CLIENT_PATCH_LEAD) return null;
+  clientVersion = version;
+  return version;
+}
+
 export function getClaudeCliVersion() {
   if (pinned) return pinned;
-  return current && cmp(current, fallback) > 0 ? current : fallback;
+  const trusted = trustedVersion();
+  return clientVersion && cmp(clientVersion, trusted) > 0 ? clientVersion : trusted;
 }
 
 async function lookup(fetchImpl) {

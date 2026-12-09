@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "crypto";
 import { CLAUDE_TOOL_SUFFIX, CC_DEFAULT_TOOLS, CLAUDE_SYSTEM_PROMPT } from "../config/appConstants.js";
 import { TRANSIENT_COOLDOWN_MS } from "../config/errorConfig.js";
 import { mapStainlessArch, mapStainlessOs, CLAUDE_CODE_ENTRYPOINT } from "../providers/shared.js";
-import { getClaudeCliVersion } from "./claudeCliVersion.js";
+import { getClaudeCliVersion, raiseClaudeCliVersion } from "./claudeCliVersion.js";
 import { proxyAwareFetch } from "./proxyFetch.js";
 import { PROVIDERS } from "../providers/index.js";
 import { getCapabilitiesForModel } from "../providers/capabilities.js";
@@ -362,6 +362,15 @@ export function detectClaudeCodeRequest(headers = {}, body = {}) {
     billing,
     userId,
   };
+}
+
+// LP-004: a confirmed native Claude Code client running a newer version than the
+// gateway presents raises it (see raiseClaudeCliVersion). Must run before the
+// body is finalized so the billing line and the User-Agent move together.
+// Returns the raised version (for logging), otherwise null.
+export function noteNativeClaudeClientVersion(rawHeaders, body) {
+  if (!detectClaudeCodeRequest(rawHeaders || {}, body || {}).confirmed) return null;
+  return raiseClaudeCliVersion(headerValue(rawHeaders, "user-agent").match(/claude-cli\/(\d+\.\d+\.\d+)/)?.[1]);
 }
 
 /**

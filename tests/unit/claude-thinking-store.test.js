@@ -184,8 +184,14 @@ describe("signatures seen from Anthropic are kept whatever their format", () => 
   });
   const kinds = (body) => body.messages[1].content.map((b) => b.type);
 
-  it("drops an unknown-format signature it never saw", () => {
-    expect(kinds(normalizeClaudePassthrough(passthroughBody(), "claude-opus-5-5", "claude"))).toEqual(["tool_use"]);
+  // LP-003: Claude Code passthrough keeps signatures opaque — Anthropic validates them and
+  // LP-022 resends once without thinking on "Invalid signature". The translated path still
+  // drops an unknown format it never saw (upstream behaviour).
+  it("passthrough keeps an unknown-format signature; the translated path drops it", () => {
+    expect(kinds(normalizeClaudePassthrough(passthroughBody(), "claude-opus-5-5", "claude"))).toEqual(["thinking", "tool_use"]);
+    const prepared = prepareClaudeRequest(passthroughBody(), "claude", null, "conn-a");
+    const signatures = prepared.messages.flatMap((m) => (Array.isArray(m.content) ? m.content : [])).map((b) => b.signature);
+    expect(signatures).not.toContain(FUTURE_SIG);
   });
 
   it("keeps it once Anthropic issued it for the same provider + model", () => {

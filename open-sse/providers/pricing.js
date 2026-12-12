@@ -29,6 +29,9 @@ export function isFreeModel(model) {
  * Canonical model pricing — provider-agnostic.
  * Cover all known models; deduplicated across providers.
  */
+// LP-044: gpt-6.3-astra (Codex), shared by its [1m] variant (same model upstream).
+const GPT_6_3_ASTRA_PRICING = { input: 8.00, output: 40.00, cached: 0.40, reasoning: 40.00, cache_creation: 10.00, long_context: { threshold: 272000, input: 16.00, output: 60.00, cached: 0.80, reasoning: 60.00, cache_creation: 20.00 } };
+
 export const MODEL_PRICING = {
   // === Anthropic / Claude ===
   "claude-opus-4-6":              { input: 5.00,  output: 25.00, cached: 0.50,  reasoning: 25.00,  cache_creation: 6.25  },
@@ -100,6 +103,10 @@ export const MODEL_PRICING = {
   "gpt-5.6-sol":                  { input: 4.00,  output: 20.00, cached: 0.40,  reasoning: 20.00,  cache_creation: 5.00  },
   // OpenAI Standard short-context pricing (developers.openai.com/api/docs/pricing).
   // Long-context pricing is higher, but this table currently stores one rate per model.
+  // LP-044: developers.openai.com/api/docs/pricing (2026-12-12) — Standard 8/0.40/40, 30m cache
+  // write 10; above 272K input the whole request bills at 16/0.80/60, write 20.
+  "gpt-6.3-astra":                GPT_6_3_ASTRA_PRICING,
+  "gpt-6.3-astra[1m]":            GPT_6_3_ASTRA_PRICING,
   "gpt-6-astra":                  { input: 10.00, output: 50.00, cached: 1.00,  reasoning: 50.00,  cache_creation: 12.50 },
   "gpt-6.1-sol":                  { input: 2.00,  output: 10.00, cached: 0.10,  reasoning: 10.00,  cache_creation: 2.50  },
   "gpt-6.1-terra":                { input: 1.00,  output: 5.00,  cached: 0.05,  reasoning: 5.00,   cache_creation: 1.25  },

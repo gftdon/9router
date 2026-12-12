@@ -3,16 +3,17 @@
 > เอกสารนี้บันทึก patch ที่เราแก้เองบน fork (`gftdon/9router`) แต่ยังไม่ได้ขึ้น upstream (`decolua/9router`)
 > **ทุกครั้งที่อัปเดต 9router เวอร์ชันใหม่ ให้เช็คไฟล์นี้ก่อน** — ถ้า patch ถูกเขียนทับ ให้ re-apply ตามขั้นตอนด้านล่างของแต่ละเคส
 
-## สถานะปัจจุบัน (อัปเดต 2026-12-09)
+## สถานะปัจจุบัน (อัปเดต 2026-12-12)
 
 | รายการ | ค่า |
 |---|---|
 | Upstream base | `v0.5.116` (`1339107e` "0.5.116", **ไม่มี tag** — tag ล่าสุดของ upstream คือ `v0.5.112`) — merge `41393f64` (2026-11-08) + ถอด UA CLI ของ LP-040 `8f25c2d6` · deploy 2026-11-09 08:19 + push แล้ว · รอบก่อน `v0.5.104` (`87a74e1b`, มี tag) merge `c416e08f` + ถอด LP-016 `65cadf53` (deploy 2026-10-19) |
-| รอบ v0.5.128 (2026-12-09) | branch `upgrade/v0.5.128` (merge `8eadc395` + LP-004 `6b88db75` + docs) — **build แล้ว (`9router-0.5.128.tgz`, SHA `a281d5ae…`) ยังไม่ติดตั้ง / ยังไม่ restart / ยังไม่ merge เข้า master / ยังไม่ push** (ดูหัวข้อ v0.5.128) |
+| รอบ v0.5.131 (2026-12-12) | branch `upgrade/v0.5.131` (แตกจาก `upgrade/v0.5.128`; merge `5d84efab` + LP-044 `14cd82a5` + เทส LP-003 `7745c894` + docs) — **build แล้ว (`9router-0.5.131.tgz`, SHA `9e14b63a…`) ยังไม่ติดตั้ง / ยังไม่ restart / ยังไม่ merge เข้า master / ยังไม่ push** (ดูหัวข้อ v0.5.131) |
+| รอบ v0.5.128 (2026-12-09) | branch `upgrade/v0.5.128` (merge `8eadc395` + LP-004 `6b88db75` + docs) — build `9router-0.5.128.tgz` (SHA `a281d5ae…`) **ติดตั้ง + restart แล้ว 2026-12-09 20:28** (ดูแถว Build / Server) · ยังไม่ merge เข้า master / ยังไม่ push |
 | รอบ v0.5.119 (2026-11-19) | branch `upgrade/v0.5.119` (merge `48b668f0` + `858d8010` + `affc008e` + `3c74b20e` + docs) — fast-forward `master` + push แล้ว 2026-11-19 (push ปกติ ไม่ force, `1e9b76a7..83a0e7dd` รวม commit LP-043 4 ตัวที่ค้างจากรอบก่อน) · **ติดตั้ง + restart แล้ว 2026-11-19 10:45** (ดู "Deploy + live verification (2026-11-19)" ในหัวข้อ v0.5.119) |
 | `origin/master` (`gftdon/9router`) | push รอบ v0.5.116 (2026-11-09, push ปกติ ไม่ force) `b124a81d..2b6e65cc` + commit docs ที่บันทึก deploy นี้ — ทำบน branch `upgrade/v0.5.116` แล้ว fast-forward `master` · ก่อนหน้า push รอบ v0.5.104 (2026-10-19) ถึง `b124a81d` |
-| Build ที่ติดตั้ง global | `9router-0.5.119.tgz` (gitignored) build 2026-11-19 09:58 จากโค้ด `3c74b20e` (v0.5.119 + แพตช์ทั้งหมด; commit docs ไม่เปลี่ยนโค้ด) — 16,671,327 bytes, SHA-256 `587be9e4f7a8cc98406e69fa8dc65c230166f3f613d919fc0d591f00f8af849f` — ติดตั้ง 2026-11-19 10:45 · สำรอง: build ก่อนหน้า `9router-0.5.116.tgz` ที่ root ของ repo (SHA `fa52018b…` ตรงกับที่ติดตั้งก่อนหน้า) + SQLite `~/.9router/db/backups/data.sqlite.pre-v05119-20261119` (`.backup` แบบ online, integrity ok, 317,849 แถว `usageHistory`, 0600 — มี token ของ provider) + plist `~/.9router/com.9router.autostart.plist.bak-20261119` · rollback: `npm install --global ./9router-0.5.116.tgz` แล้ว restart ตามวิธีด้านล่าง |
-| Server ที่รันอยู่ | LaunchAgent `com.9router.autostart` (`cli.js --tray --skip-update --log`) — `launchctl kickstart` 2026-11-19 10:45:14 (launcher PID 58229, server 58244 `next-server v16.4.5`, tray 58247; banner `🚀 9router v0.5.119`) · ⚠️ ก่อนหน้านี้ (14–19 พ.ย.) gateway ถูกเปิดด้วยมือจาก shell ใน herdr (`9router` เปล่า ไม่มี `--log`) → `server.log` ไม่มีบรรทัดใหม่เลยในช่วงนั้น · วิธีหยุด: `kill -TERM` launcher แล้ว server (KeepAlive=false ไม่เกิดใหม่เอง) → ติดตั้ง → kickstart · ⚠️ `next-server v16.2.10` เป็น server ของโปรเจกต์อื่น ห้ามหยุด |
+| Build ที่ติดตั้ง global | `9router-0.5.128.tgz` (gitignored) build 2026-12-09 จาก `6b88db75` — 15,483,933 bytes, SHA-256 `a281d5aee27885ddda38eab096011bb25ac26917b34e77d3ff0f5ba35a844862` — ติดตั้ง 2026-12-09 20:28 (`npm install -g`, ตรวจ SHA ก่อน) · rollback: `9router-0.5.119.tgz` SHA `587be9e4…` |
+| Server ที่รันอยู่ | LaunchAgent `com.9router.autostart` (`cli.js --tray --skip-update --log`) — `launchctl kickstart -k` 2026-12-09 20:28 หลังเช็ค request ค้าง = 0 (launcher PID 80051, server 80103 `next-server v16.5.1`; banner `🚀 9router v0.5.128`) · `next-server v16.2.10` (PID 65737) เป็นของอีกโปรเจกต์ ไม่แตะ |
 | Request logs | ปิดอยู่ — logs เดิมลบหมดแล้ว (2026-10-03 หลังทดสอบ LP-023..LP-025) เปิดใหม่ด้วย `ENABLE_REQUEST_LOGS=true 9router` เมื่อต้องดีบัก (เก็บ `x-api-key` แบบ plaintext) |
 | ค้างตรวจ | Hermes settings ไม่ escape YAML/.env (MEDIUM เมื่อ `requireLogin=false`, ดู Security notes v0.5.104 / v0.5.99) · ใหม่ v0.5.116: `commandcode` auto-import ไม่อยู่ใน guard ของ dashboard, lazy runtime `npm install` ไม่ pin / ไม่ `--ignore-scripts`, TLS fallback แบบ insecure (ดู Security notes v0.5.116) |
 | `cc/` (Claude) | ผู้ใช้ login ใหม่แล้ว 2026-10-19 (connection ใหม่ `75efbdff`, Account 2) — เดิม refresh token หมดอายุตั้งแต่ 2026-10-17 21:37 (`invalid_grant`, ทุก request 401→503) · ยืนยันเส้น `cc/` live หลัง login แล้ว (ดู Deploy v0.5.104) |
@@ -67,8 +68,59 @@
 | `0a8e550c` | `open-sse/utils/stream.js`, `open-sse/handlers/chatCore/streamingHandler.js` | LP-023: stream Claude→Claude (passthrough) ถอดชื่อ tool ที่ถูก cloak (`_ide`) กลับ | ACTIVE / MODIFIED (v0.5.116 — upstream `95c9d03e` (#4986) ส่ง `toolNameMap` เข้า passthrough + `restoreToolNames` เอง → เหลือแค่ `decloakStreamChunk` ตัด `_ide` ของชื่อที่ไม่อยู่ใน map; เทส LP-023 บน upstream เปล่าแดง 1/3) · deploy + ยืนยัน live แล้ว |
 | `a5027546` | `open-sse/handlers/chatCore/nonStreamingHandler.js` | LP-024 (เดิม Bug D): non-stream ที่ target เป็น Gemini/Antigravity/Claude/Ollama แปลงต่อจาก chat.completion เป็นรูปแบบของ client (Claude message / Responses) | ACTIVE (deploy + ยืนยัน live แล้ว) |
 | `35f6bbe9` | `open-sse/executors/codex.js` | LP-025: ส่ง `strict:false` ให้ function tool ของ Codex เมื่อ client ไม่ได้ระบุ (กัน codex ใส่ optional argument ครบทุกตัว) | ACTIVE / MODIFIED (v0.5.99 — upstream `0dd4d6be` เก็บ strict ที่ระบุมา; เหลือ default `false`) |
+| `14cd82a5` | `open-sse/providers/{registry/codex.js,capabilities.js,pricing.js}` | LP-044: รองรับ Codex `gpt-6.3-astra` (+ `[1m]`) — bump identity Codex CLI 0.167.1 → 0.177.3 (เดิม backend ตอบ 400 `model_not_in_accessible_catalog`), caps 272K/872K, ราคา 8/0.40/40 (+ long context >272K) | ACTIVE (v0.5.131 — upstream ยังไม่มี gpt-6.3 ถึง `upstream/master` 2026-12-12) |
 
 > ทั้ง 2 patch แรกแก้ **Bug B (autocompact thrash)** ร่วมกัน — Patch 1 แก้ caps ผิด, Patch 2 ทำให้ client ขอ 1M window ผ่าน combo ได้จริง
+
+## ตรวจ Local Patches เมื่ออัปเดตเป็น v0.5.131 — 2026-12-12
+
+Upstream: tag `v0.5.131` = `4dc4d3d2` "# v0.5.131 (2026-12-09)" — 21 commits, 74 ไฟล์ เทียบกับ `v0.5.128` (มี `v0.6.1` แล้วแต่ผู้ใช้สั่ง v0.5.131)
+Branch `upgrade/v0.5.131` แตกจาก `upgrade/v0.5.128` (`af6ce730` — ตัวที่ติดตั้งอยู่; ยังไม่ merge เข้า master): merge `5d84efab` + LP-044 `14cd82a5` + `7745c894` (เทส LP-003) — merge ตามแบบรอบก่อน ไม่ rebase · **ยังไม่ติดตั้ง / ยังไม่ restart / ยังไม่ push** (ผู้ใช้สั่งแค่ถึง build)
+
+### ไฟล์ที่ upstream แตะทับแพตช์ (6 ไฟล์ที่ทั้งสองฝั่งแก้ ไม่นับ `CHANGELOG.md`; conflict 2 ไฟล์)
+
+| ไฟล์ | upstream | ผล |
+|---|---|---|
+| `open-sse/executors/default.js` | `e7b88b3e` (Claude Code TLS wire ผ่าน wreq-js, `CLAUDE_TLS_DIRECT_FETCH`) | **conflict** — คงบล็อก LP-004 (`noteNativeClaudeClientVersion`) ไว้ก่อนบล็อกเลือก TLS wire ของ upstream ทั้งคู่ |
+| `open-sse/translator/formats/claude.js` | `f62c8c04` (`isKeepableClaudeSignature` = signature ที่เคยเห็น หรือรูปแบบ E/R/CAIS/CAQS; restore thinking ที่เก็บไว้ให้ client ที่ไม่ใช่ Claude) | **conflict** 3 hunk ใน `normalizeClaudePassthrough` — ใช้ของเรา (LP-003/LP-021: signature opaque, ทิ้งแค่ unsigned) · `prepareClaudeRequest` auto-merge ใช้ของ upstream ทั้งหมด |
+| `open-sse/providers/capabilities.js` | `0a7a433e` (`refine(..., provider)` อ่าน caps ที่ผู้ใช้ประกาศให้ custom model), `1c6051a9` | auto-merge แต่ **ปรับ Patch 1**: ทาง suffix-stripped ส่ง `provider` เข้า `refine` ด้วย (ไม่งั้น custom model ที่ใช้ `(high)` ไม่ได้ caps ที่ประกาศ) — อยู่ใน merge commit |
+| `open-sse/executors/index.js` | `f62c8c04` (`ClaudeExecutor`) | auto-merge — `MuseExecutor` ของ LP-018 ครบ |
+| `tests/unit/codex-tool-normalization.test.js` | `9e44d6cc` (ตัด `uniqueItems`) | auto-merge — เทส LP-025 (`strict:false`) ครบ |
+
+### ผลประเมินรายแพตช์
+
+| Patch | ผล | หลักฐานที่ตรวจจริงใน v0.5.131 |
+|---|---|---|
+| LP-003 — native thinking | **KEPT (CASE C)** | `f62c8c04` แก้ต้นเหตุส่วนหนึ่ง (รู้จัก CAIS/CAQS แล้ว + จำ signature ที่ออกผ่าน gateway) แต่ passthrough ยัง**ทิ้ง** signature รูปแบบที่ไม่รู้จัก (แค่ warn) — ซึ่งคือบั๊กเดิมของ LP-003 เมื่อ Anthropic เปลี่ยนรูปแบบอีก และ Claude Code ส่ง signature ของตัวเองมาตรงๆ (store รู้จักเฉพาะที่ผ่าน gateway) → คง opaque ใน passthrough · เทส upstream `drops an unknown-format signature it never saw` ปรับเป็น "passthrough เก็บ, translated path ทิ้ง" (`7745c894`) |
+| LP-021 / LP-022 | KEPT | `isUnsignedThinking` / `stripThinkingForSignatureRetry` / บล็อก retry ใน `chatCore.js` ไม่ถูกแตะ · ซ้อนกับ resend ของ `ClaudeExecutor` (เฉพาะเมื่อมี block ที่ store restore) ได้สูงสุด 3 POST ต่อ attempt — มีขอบเขต |
+| LP-004 — Claude CLI version | KEPT | conflict แค่ตำแหน่งบล็อก · TLS wire ของ upstream ใช้ header ที่ `applyClaudeRequestHeaders` สร้าง (UA ยังผ่าน `getClaudeCliVersion()`) |
+| Patch 1 — strip effort suffix | **MODIFIED** | ส่ง `provider` เข้า `refine` ตาม signature ใหม่ของ upstream |
+| LP-018 / LP-025 / LP-039 | KEPT | auto-merge, marker ครบ, เทสผ่าน |
+| LP-044 — Codex gpt-6.3-astra | **ใหม่ (ACTIVE)** | ดูหัวข้อ LP-044 |
+| แพตช์อื่นทั้งหมด (ACTIVE) | KEPT | ไฟล์ของแพตช์ไม่ถูกแตะในรอบนี้ |
+
+### Validation (2026-12-12)
+
+- **Deps:** upstream bump `wreq-js` ^3.3.0 (devDependency) → `npm install` ที่ root ได้ 3.3.0 (repo ไม่ track lockfile, tree สะอาด) · `tests/` ใช้ `node_modules` เดิม (vitest 4.1.12)
+- **Full suite:** upstream เปล่า `v0.5.131` 5,266 / 5,112 pass / 49 fail · HEAD (`14cd82a5`) 5,436 / 5,281 / 50 — แดงบน HEAD แต่เขียวบน upstream = **1** (`claude-thinking-store` "drops an unknown-format signature" = ผลตั้งใจของ LP-003 → ปรับเทสใน `7745c894` แล้วเขียว 17/17) → **หลังปรับ ชุดที่แดงเท่ากับ upstream (49)** · แดงบน upstream แต่เขียวบน HEAD = 0 · ชุดเดิม: `golden-url-header` ×7, `oauth-cursor-auto-import` ×8, `token-refresh-generic` ×7, `qoder-proxy-replay` ×6, `codex-refresh-token` ×4, `translator-request-normalization` ×4, `claude-header-forwarding` gotScraping ×2, `xai-oauth-service` ×2, `mimo-free.live` ×2, `combo-autoswitch` ×2 ฯลฯ
+- **เทียบ fork เดิม (`af6ce730`) ไม่ได้ผล:** config vitest เก่า → 233/513 ไฟล์ load ไม่ขึ้น (`Cannot find module …/tests/stream` แบบรอบก่อน) — ใช้การเทียบกับ upstream เปล่า
+- **เทสของ local patch** (25 ไฟล์ที่มี `LP-0xx`/`Patch 1/2` รวม `codex-gpt-6-3-astra`): **330/330 ผ่าน**
+- **Baselines:** `verify-alias` (142 tokens) / `verify-oauth-urls` ตรง · `verify-providers` ต่าง 2 จุดเดิม (`claude.headers`, `qwencloud.transports`) เท่ารอบ v0.5.128 · แถว codex ตรงกับ baseline ที่อัปเดตเป็น 0.177.3
+- **ESLint** (ไฟล์ที่ merge/แพตช์แตะ): 0 error, 1 warning เดิม (`import/no-anonymous-default-export` ใน `registry/codex.js`)
+- **Package:** ลบ `.next-cli-build` / `cli/app` ก่อน แล้ว `npm run cli:pack` จาก HEAD `7745c894` (tree สะอาด) → exit 0, log ไม่มี error/warning · `9router-0.5.131.tgz` (gitignored) 15,516,983 bytes, SHA-256 `9e14b63a2529f8eddba3c7eff7b66864aab1b6e54a664eb935dd38c26bcaee56`, 3,515 ไฟล์ · ตรวจ tarball: version 0.5.131; `codex_cli_rs/0.177.3` มี / `0.167.1` = 0; `gpt-6.3-astra` 10 ไฟล์; log LP-004 "by a native client" มี; LP-022 retry มี; TLS wire มี
+- **wreq-js ไม่ได้อยู่ใน package** — `lazyRuntime` ติดตั้งเองตอนใช้ · `~/.9router/runtime` มี 3.2.0 (< floor 3.3.0) → **request Claude แรกหลังติดตั้งจะสั่ง `npm install wreq-js@^3.3.0` (ต้องมี network)** ระหว่างนั้นใช้เส้น native
+
+### Security notes ของ upstream v0.5.131
+
+ตรวจโดย agent read-only (อ่านโค้ดจริง) + spot-check ข้อ 1 เอง — **ไม่มี HIGH** · LP-044 ไม่มีผลด้าน security (เปลี่ยน version string/registry/ราคา — ความเสี่ยงเป็นด้าน ToS ของการเลียนแบบ Codex CLI เหมือนเดิม)
+- **MEDIUM — fallback ของ TLS wire ทิ้ง `strictProxy`** (`executors/default.js:26`, `e7b88b3e`): cert error ของ wreq-js → `proxyAwareFetch(url, …, { enabled: true, url: proxyUrl })` ไม่มี `strictProxy` → ถ้าเส้น undici ผ่าน proxy ล้มต่อ จะ "falling back to direct" ส่ง OAuth request ของ Claude ออก IP จริง (`proxyFetch.js:564`) · ยืนยันโค้ดแล้ว · trigger โดยเครือข่าย/proxy ที่ inspect TLS ไม่ใช่ client · กระทบเฉพาะ connection Claude ที่ตั้ง proxy แบบ strict (1 request แล้ว TLS wire ปิดทั้ง process) · ต่อกับ insecure-TLS retry เดิม (`proxyFetch.js:397-404`, ค้างตรวจตั้งแต่ v0.5.116)
+- **MEDIUM/LOW — `npm install` แบบไม่ pin บนเส้น `cc/` หลัก** (`claudeTlsClient.js:106-118` → `lazyRuntime.js:72`): `wreq-js@^3.3.0 --prefer-online` ไม่มี integrity pin / ไม่ `--ignore-scripts` โหลดเข้า process ที่ถือ token ทั้งหมด · ล้มแล้วไม่จำ → offline/npm เสีย ทุก request Claude spawn npm ใหม่ · กลไกเดิมมีแล้ว (grok/opencode/playwright) แต่ตอนนี้ถึงเส้นหลัก
+- **LOW — keep-alive replay ผ่าน proxy** (`proxyFetch.js:409-418`, `efd3da32`): replay ครอบ request ที่ผ่าน proxy ด้วย และรวม `ECONNRESET`/`UND_ERR_HEADERS_TIMEOUT` ที่ body อาจถึง upstream แล้ว → completion/image job ซ้ำ (เสียเงินซ้ำ) · ปิดได้ด้วย `FETCH_FRESH_RETRY=off`
+- **LOW — thinking store:** restore ผูก provider+model+connection แต่ไม่ผูก API key ของ gateway — client อื่นบนบัญชี Claude เดียวกันต้องรู้ `toolu_` id ถึงจะได้ thinking ของอีกคน (ไม่พบทางรั่วของ id = plausible เท่านั้น) · `buildThinkingRecoveryBody` ไม่ดู binding (แย่สุด = ไล่ entry ของคนอื่นออก) · หน่วยความจำมีเพดาน (1000 entry / 64M chars / 50k signature) · body 400 ตัวแรกไม่ถูก cancel ตอน resend (รั่วเล็กน้อย)
+- **LOW — HuggingFace fal** (`huggingface.js:82,156` → `_base.js:22`): fetch URL ที่ fal ตอบกลับโดยไม่มี SSRF guard (trigger ได้เฉพาะ upstream) · ข้อดี: URL รูปของ client ส่งไป fal แทนที่ gateway จะ fetch เอง
+- **ตรวจแล้วปกติ:** Desearch (`fetchPublic`, ไม่ follow redirect, token ถูกปิดใน error) · `customCapsOverride` (อ่านเฉพาะ `true` ที่ประกาศ) · xAI TTS/STT (URL ตายตัว, `redirect: "error"`) · muse-web cookie · Kiro TokenType · TLS client (`redirect: "manual"`, header ตอบกลับผ่าน allowlist)
+- ไม่ได้แก้ในรอบนี้ (นอกขอบเขต upgrade) — ผู้สมัคร LP แยก: ส่ง `strictProxy`/proxy options เดิมใน fallback ของ TLS wire, จำความล้มเหลวของ lazy install / pin `wreq-js`
+- ข้อสังเกต (ไม่ใช่ security): upstream `gpt-6.2-astra` ยังไม่มี caps (ได้ 1.05M จาก glob) และไม่มีราคา (= $0) — ราคาทางการเท่ากับ 6.3-astra
 
 ## ตรวจ Local Patches เมื่ออัปเดตเป็น v0.5.128 — 2026-12-09
 
@@ -1925,6 +1977,28 @@ curl -s http://localhost:20128/v1/videos/generations -H "Authorization: Bearer $
 
 **⚠️ เช็คตอน upgrade:** grep `GROK_VIDEO_RESOLUTION` / `imageToVideo` / `upload-file` ใน `open-sse/executors/grok-web.js` และ `ref?.url` ใน `videoCore.js` —
 ถ้า upstream รับ `resolution` + ทำ image-to-video เอง → รันเทสนี้บน upstream เปล่า: เขียว 11/11 = UPSTREAM_FIXED, เขียวบางส่วน = CASE C
+
+## LP-044: Codex `gpt-6.3-astra` ใช้ไม่ได้ (400 `model_not_in_accessible_catalog`) + ไม่มีราคา/caps
+
+**Status:** ACTIVE · **Commit:** `14cd82a5` · **Implemented:** 2026-12-12 (รอบ v0.5.131) · **Upstream:** ยังไม่มี gpt-6.3 ทั้งใน `v0.5.131`, `v0.6.1` และ `upstream/master` (2026-12-12)
+
+**อาการ:** `cx/gpt-6.3-astra` → `server.log` 2026-12-12 10:17 `✗ ERROR 400` — `"The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account."` (`code: model_not_found`, `subreason: model_not_in_accessible_catalog`) ทั้งสองบัญชี Codex · ถ้าใช้ได้ก็จะถูกคิด **$0** (ไม่มีแถวราคา) และประกาศ context 1.05M (glob `*gpt-6*`) แทน window จริงของ Codex
+
+**Root cause:**
+1. Gateway ประกาศตัวเป็น Codex CLI `0.167.1` (`registry/codex.js` `CODEX_CLI_VERSION` → header `version`, `User-Agent`, `client_version` ของ `/models`) — backend เปิด gpt-6.3-astra ให้ client รุ่นใหม่เท่านั้น: `~/.codex/models_cache.json` ของ Codex CLI ที่ติดตั้งจริง (`client_version` 0.177.3, fetch 2026-12-12) มี `gpt-6.3-astra` (priority 1) · แบบเดียวกับที่ upstream bump identity ตอนเปิด gpt-6.1-sol (`ca6e8407`, `aaf9b65f`)
+2. ไม่มีแถว registry / caps / ราคา (`gpt-6.2-astra` ของ upstream ก็ไม่มี caps/ราคาเช่นกัน — ไม่ได้แก้ในแพตช์นี้)
+
+**แก้:**
+- `CODEX_CLI_VERSION` 0.167.1 → **0.177.3** (= npm `@openai/codex` `latest` 2026-12-11 และ = Codex CLI ในเครื่อง) — กระทบทุก request ของ Codex (chat, image, STT, `/models`) เหมือน bump ครั้งก่อนของ upstream
+- registry: `gpt-6.3-astra` + `gpt-6.3-astra[1m]` (`upstreamModelId`) แบบเต็ม (ไม่ใช่ Lite) เหมือน `gpt-6.2-astra` · catalog ของ Codex ต่างจาก 6.2-astra แค่ effort `persistent` เพิ่ม, `input_modalities` มี `audio`, default effort medium — **ไม่ได้เปิด `persistent`/`ultra` และ `audioInput`** (ให้เท่ากับ gpt-6.x ตัวอื่น)
+- caps (`PROVIDER_CAPABILITIES.codex`): 272,000 / 128,000 (Codex `context_window`), `[1m]` = `CODEX_EXTENDED_CAPS` (872,000 = `max_context_window`)
+- ราคา (developers.openai.com/api/docs/pricing ตรวจ 2026-12-12 — เท่ากับ gpt-6.2-astra): input 8 · cached 0.40 · output 40 · cache write (30m) 10 · **long context (>272K input) ทั้ง request** 16 / 0.80 / 60 / 20 — ใช้ `long_context` ที่ upstream ทำไว้ให้ Haiku 5.5 · แถวเดียวใช้ร่วมกับ `[1m]`; `(high)` / `-high` ได้ราคาเดียวกันผ่าน LP-008
+
+**เทส:** `tests/unit/codex-gpt-6-3-astra.test.js` (6) — registry/upstreamModelId, caps 272K/872K, effort levels, ราคา 4 รูปแบบ id, tier long context, request จริงผ่าน `CodexExecutor` ส่ง `version`/`User-Agent` 0.177.3 และ `model: gpt-6.3-astra` · ปรับ `codex-gpt6-lite` + `providers-baseline.json` เป็น 0.177.3
+
+**ยังไม่ได้ยืนยัน live:** การ query catalog ของ backend ด้วย token ของ Codex ถูก classifier ของ auto mode ปฏิเสธ จึงยังไม่ได้พิสูจน์ว่า 0.177.3 พอ/รุ่นต่ำสุดคือเท่าไร → หลังติดตั้งให้ยิง `cx/gpt-6.3-astra` 1 ครั้ง (คาดว่า 200) และดู `cx/gpt-6.1-sol` / `gpt-6.2-sol` ยังปกติ · ถ้ายัง 400 ให้ดู catalog ที่ client_version อื่น
+
+**Re-apply:** ถ้า upstream เพิ่ม gpt-6.3 เอง → เทียบ caps/ราคา/identity แล้วถอด (CASE B/C) · ถ้า upstream bump `CODEX_CLI_VERSION` สูงกว่า 0.177.3 → ใช้ของ upstream
 
 ## Patch ที่ยังไม่ได้แก้ (รอตัดสินใจ)
 

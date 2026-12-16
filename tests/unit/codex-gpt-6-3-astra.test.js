@@ -1,7 +1,9 @@
 // LP-044: Codex GPT-6.3 Astra.
 // The ChatGPT backend answered `gpt-6.3-astra` with 400 model_not_in_accessible_catalog
-// for the 0.167.1 client identity, while Codex CLI 0.177.3 lists it (context_window
-// 272000, max_context_window 872000). Without a pricing row its usage billed $0.
+// for the 0.167.1 client identity. Upstream v0.6.2 (07f4f3ac) now registers it (Lite
+// shape, identity 0.177.1) and prices the base id; LP-044 keeps what upstream lacks:
+// the Codex catalog context windows (context_window 272000, max_context_window 872000)
+// and the price of the [1m] id (no row → billed $0).
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CodexExecutor } from "../../open-sse/executors/codex.js";
@@ -15,12 +17,11 @@ const credentials = { connectionId: "fixture", accessToken: "fixture-token" };
 afterEach(() => vi.restoreAllMocks());
 
 describe("LP-044 Codex gpt-6.3-astra", () => {
-  it("is listed with the full (non-Lite) shape and an [1m] variant", () => {
+  it("is listed (upstream registry, Lite shape per the Codex catalog) with an [1m] variant", () => {
     const models = getModelsByProviderId("codex");
     const base = models.find((m) => m.id === "gpt-6.3-astra");
     const extended = models.find((m) => m.id === "gpt-6.3-astra[1m]");
-    expect(base).toBeTruthy();
-    expect(base.responsesLite).toBeUndefined();
+    expect(base?.responsesLite).toBe(true);
     expect(extended?.upstreamModelId).toBe("gpt-6.3-astra");
   });
 
@@ -32,8 +33,8 @@ describe("LP-044 Codex gpt-6.3-astra", () => {
     expect(getCapabilitiesForModel("codex", "gpt-6.3-astra[1m]").contextWindow).toBe(872000);
   });
 
-  it("accepts the gpt-6 Codex effort levels", () => {
-    expect(getThinkingLevels("codex", "gpt-6.3-astra")).toEqual(["none", "minimal", "low", "medium", "high", "xhigh", "max"]);
+  it("accepts the Codex catalog effort levels (low…max)", () => {
+    expect(getThinkingLevels("codex", "gpt-6.3-astra")).toEqual(["low", "medium", "high", "xhigh", "max"]);
   });
 
   it("bills OpenAI's published rates, including suffixed ids", () => {
@@ -51,7 +52,7 @@ describe("LP-044 Codex gpt-6.3-astra", () => {
     expect(long).toBeCloseTo(200000 * 16e-6 + 100000 * 0.8e-6 + 1000 * 60e-6, 9);
   });
 
-  it("sends gpt-6.3-astra with the Codex 0.177.3 identity", async () => {
+  it("sends gpt-6.3-astra[1m] as gpt-6.3-astra with a >= 0.177.0 Codex identity", async () => {
     const fetchMock = vi.spyOn(proxyFetchModule, "proxyAwareFetch").mockResolvedValue({
       ok: true, status: 200, headers: new Map(),
     });
@@ -64,9 +65,10 @@ describe("LP-044 Codex gpt-6.3-astra", () => {
     const [url, options] = fetchMock.mock.calls[0];
     const body = JSON.parse(options.body);
     expect(url).toBe("https://chatgpt.com/backend-api/codex/responses");
-    expect(options.headers.version).toBe("0.177.3");
-    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.177.3");
-    expect(options.headers["x-openai-internal-codex-responses-lite"]).toBeUndefined();
+    const [major, minor] = options.headers.version.split(".").map(Number);
+    expect(major > 0 || minor >= 177).toBe(true);
+    expect(options.headers["User-Agent"]).toBe(`codex_cli_rs/${options.headers.version}`);
+    expect(options.headers["x-openai-internal-codex-responses-lite"]).toBe("true");
     expect(body.model).toBe("gpt-6.3-astra");
   });
 });

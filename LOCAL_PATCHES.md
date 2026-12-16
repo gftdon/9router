@@ -3,11 +3,12 @@
 > เอกสารนี้บันทึก patch ที่เราแก้เองบน fork (`gftdon/9router`) แต่ยังไม่ได้ขึ้น upstream (`decolua/9router`)
 > **ทุกครั้งที่อัปเดต 9router เวอร์ชันใหม่ ให้เช็คไฟล์นี้ก่อน** — ถ้า patch ถูกเขียนทับ ให้ re-apply ตามขั้นตอนด้านล่างของแต่ละเคส
 
-## สถานะปัจจุบัน (อัปเดต 2026-12-12)
+## สถานะปัจจุบัน (อัปเดต 2026-12-16)
 
 | รายการ | ค่า |
 |---|---|
 | Upstream base | `v0.5.116` (`1339107e` "0.5.116", **ไม่มี tag** — tag ล่าสุดของ upstream คือ `v0.5.112`) — merge `41393f64` (2026-11-08) + ถอด UA CLI ของ LP-040 `8f25c2d6` · deploy 2026-11-09 08:19 + push แล้ว · รอบก่อน `v0.5.104` (`87a74e1b`, มี tag) merge `c416e08f` + ถอด LP-016 `65cadf53` (deploy 2026-10-19) |
+| รอบ v0.6.3 (2026-12-16) | branch `upgrade/v0.6.3` (แตกจาก `master` `8fc80f9f`; merge `33ce2bee` + เทส LP-044 `469c0da9` + docs) — build `9router-0.6.3.tgz` (SHA `704be360…`) · **ยังไม่ติดตั้ง / ยังไม่ restart / ยังไม่ merge เข้า master / ยังไม่ push** (ผู้ใช้สั่งแค่ถึง build) · ดูหัวข้อ v0.6.3 |
 | รอบ v0.5.131 (2026-12-12) | branch `upgrade/v0.5.131` (แตกจาก `upgrade/v0.5.128`; merge `5d84efab` + LP-044 `14cd82a5` + เทส LP-003 `7745c894` + docs) — build `9router-0.5.131.tgz` (SHA `9e14b63a…`) **ติดตั้ง + restart แล้ว 2026-12-12 10:35** · **fast-forward `master` + push แล้ว 2026-12-12** (push ปกติ ไม่ force, `592da238..b31bb0fc` รวมรอบ v0.5.128 ที่ค้างอยู่) · **ยืนยัน live แล้ว 2026-12-12:** combo `9-orchestrator` → `cx/gpt-6.3-astra(medium)` 6 request ติดกัน (10:48:35–10:49:15) DONE ทั้งหมด (IN ~193K, CACHE ↻190,848, TTFT ~1–2.3s) ไม่มี `no pricing entry … $0` · `wreq-js` runtime ติดตั้งเป็น 3.3.0 เองตอน 10:42:35 (request `cc/claude-haiku-5-5(high)` สำเร็จ) · ยังไม่มี traffic ของ `gpt-6.1-sol`/`gpt-6.2-sol` บน identity 0.177.3 |
 | รอบ v0.5.128 (2026-12-09) | branch `upgrade/v0.5.128` (merge `8eadc395` + LP-004 `6b88db75` + docs) — build `9router-0.5.128.tgz` (SHA `a281d5ae…`) **ติดตั้ง + restart แล้ว 2026-12-09 20:28** (ดูแถว Build / Server) · merge เข้า master + push พร้อมรอบ v0.5.131 (2026-12-12) |
 | รอบ v0.5.119 (2026-11-19) | branch `upgrade/v0.5.119` (merge `48b668f0` + `858d8010` + `affc008e` + `3c74b20e` + docs) — fast-forward `master` + push แล้ว 2026-11-19 (push ปกติ ไม่ force, `1e9b76a7..83a0e7dd` รวม commit LP-043 4 ตัวที่ค้างจากรอบก่อน) · **ติดตั้ง + restart แล้ว 2026-11-19 10:45** (ดู "Deploy + live verification (2026-11-19)" ในหัวข้อ v0.5.119) |
@@ -68,9 +69,63 @@
 | `0a8e550c` | `open-sse/utils/stream.js`, `open-sse/handlers/chatCore/streamingHandler.js` | LP-023: stream Claude→Claude (passthrough) ถอดชื่อ tool ที่ถูก cloak (`_ide`) กลับ | ACTIVE / MODIFIED (v0.5.116 — upstream `95c9d03e` (#4986) ส่ง `toolNameMap` เข้า passthrough + `restoreToolNames` เอง → เหลือแค่ `decloakStreamChunk` ตัด `_ide` ของชื่อที่ไม่อยู่ใน map; เทส LP-023 บน upstream เปล่าแดง 1/3) · deploy + ยืนยัน live แล้ว |
 | `a5027546` | `open-sse/handlers/chatCore/nonStreamingHandler.js` | LP-024 (เดิม Bug D): non-stream ที่ target เป็น Gemini/Antigravity/Claude/Ollama แปลงต่อจาก chat.completion เป็นรูปแบบของ client (Claude message / Responses) | ACTIVE (deploy + ยืนยัน live แล้ว) |
 | `35f6bbe9` | `open-sse/executors/codex.js` | LP-025: ส่ง `strict:false` ให้ function tool ของ Codex เมื่อ client ไม่ได้ระบุ (กัน codex ใส่ optional argument ครบทุกตัว) | ACTIVE / MODIFIED (v0.5.99 — upstream `0dd4d6be` เก็บ strict ที่ระบุมา; เหลือ default `false`) |
-| `14cd82a5` | `open-sse/providers/{registry/codex.js,capabilities.js,pricing.js}` | LP-044: รองรับ Codex `gpt-6.3-astra` (+ `[1m]`) — bump identity Codex CLI 0.167.1 → 0.177.3 (เดิม backend ตอบ 400 `model_not_in_accessible_catalog`), caps 272K/872K, ราคา 8/0.40/40 (+ long context >272K) | ACTIVE (v0.5.131 — upstream ยังไม่มี gpt-6.3 ถึง `upstream/master` 2026-12-12) |
+| `14cd82a5` (+ merge `33ce2bee`, `469c0da9`) | `open-sse/providers/{capabilities.js,pricing.js}` (เดิม + `registry/codex.js`) | LP-044: รองรับ Codex `gpt-6.3-astra` (+ `[1m]`) — bump identity Codex CLI 0.167.1 → 0.177.3 (เดิม backend ตอบ 400 `model_not_in_accessible_catalog`), caps 272K/872K, ราคา 8/0.40/40 (+ long context >272K) | ACTIVE / **MODIFIED (v0.6.3 — CASE C):** upstream `07f4f3ac` (v0.6.2) ลง registry แบบ Lite + effort low…max (ตรง catalog `use_responses_lite: true`) + identity **0.177.1** + ราคา id หลัก → ส่วนนั้น UPSTREAM_FIXED ใช้ของ upstream · **เหลือ:** caps 272K/872K (upstream ได้ 1.05M จาก glob) + ราคา `gpt-6.3-astra[1m]` (alias ไป row ของ upstream; upstream = null → $0) |
 
 > ทั้ง 2 patch แรกแก้ **Bug B (autocompact thrash)** ร่วมกัน — Patch 1 แก้ caps ผิด, Patch 2 ทำให้ client ขอ 1M window ผ่าน combo ได้จริง
+
+## ตรวจ Local Patches เมื่ออัปเดตเป็น v0.6.3 — 2026-12-16
+
+Upstream: tag `v0.6.3` = `44e0aa4f` "# v0.6.3 (2026-12-15)" — 58 commits, 291 ไฟล์ เทียบกับ `v0.5.131` (ผ่าน `v0.6.1` `2fb8f56f`, `v0.6.2` `467e8ed7`)
+Branch `upgrade/v0.6.3` แตกจาก `master` (`8fc80f9f` = ตัวที่ติดตั้งอยู่): merge `33ce2bee` + `469c0da9` (เทส LP-044) — merge ตามแบบรอบก่อน ไม่ rebase · **ยังไม่ติดตั้ง / ยังไม่ restart / ยังไม่ merge เข้า master / ยังไม่ push** (ผู้ใช้สั่งแค่ถึง build)
+ตรวจ implementation จริงของ upstream + รันเทสเทียบ upstream เปล่า (worktree แยก, ใช้ `vitest.config.js` ของ LP-011 กัน DB จริง) — ไม่ได้ตัดสินจาก changelog/ชื่อ commit
+
+### ไฟล์ที่ upstream แตะทับแพตช์ (23 ไฟล์ที่ทั้งสองฝั่งแก้; conflict 7 ไฟล์)
+
+| ไฟล์ | upstream | ผล |
+|---|---|---|
+| `open-sse/providers/registry/codex.js` | `07f4f3ac` ลง `gpt-6.3-astra` (+`[1m]`) แบบ Lite + identity 0.177.1 | **conflict** — ใช้ของ upstream ทั้งไฟล์ (LP-044 ส่วน registry/identity → UPSTREAM_FIXED) |
+| `tests/__baseline__/providers-baseline.json`, `tests/unit/codex-gpt6-lite.test.js` | `07f4f3ac` (0.177.1) | **conflict** — ใช้ของ upstream แต่**คง assertion LP-025** (`strict: false`) ใน `codex-gpt6-lite` |
+| `open-sse/providers/pricing.js` | `07f4f3ac` ราคา `gpt-6.3-astra` / `gpt-6.2-astra` / `gpt-6.2-sol` (+ long context) | auto-merge แต่ได้ key `gpt-6.3-astra` ซ้ำ → ถอดแถว/constant ของ LP-044 เหลือ `MODEL_PRICING["gpt-6.3-astra[1m]"] = MODEL_PRICING["gpt-6.3-astra"]` (ใน merge commit) · LP-008/009/039 ครบ |
+| `open-sse/handlers/chatCore/nonStreamingHandler.js`, `sseToJsonHandler.js` | `a6efec5f`/`0856cacc` แยกเป็น wrapper (`.finally(trackDone)`) + ตัวอ่าน | **conflict** — ใช้ wrapper ของ upstream, ย้าย param LP-032 (`usageSessionId`, `clientTool`) เข้า `readNonStreamingResponse` / `readForcedSSE` · LP-024/026/031/041 ครบ |
+| `src/app/(dashboard)/dashboard/usage/page.js` | skeleton ใหม่ (`UsagePageSkeleton`/`UsageStatsSkeleton`) | **conflict** import — ใช้ skeleton ของ upstream, คง LP-033 (`history.pushState`, ไม่ import `useRouter`) + แท็บ Sessions (LP-032) |
+| `CHANGELOG.md` | upstream ตัดประวัติเก่า (เหลือ ≥ v0.5.95) | **conflict** — ใช้ของ upstream (บันทึก local เดิม v0.5.82/v0.5.86 อยู่ในไฟล์นี้แล้ว) |
+| `open-sse/handlers/chatCore.js` | `trackPendingRequest` → object `pending` (`finish`/`touch`), `clientRequestedStreaming` ส่งเข้า executor, custom prompt pairs | auto-merge · **ปรับ:** retry ของ LP-022 ส่ง `clientRequestedStreaming` เหมือน call หลัก (ใน merge commit; มีผลเฉพาะ codex จึงไม่เปลี่ยนพฤติกรรม Claude) · marker LP-017/022/029/030/037 ครบ |
+| `open-sse/executors/codex.js` | `2ea6de0d` hold handshake แม้บัญชีเดียว + heartbeat + idle timeout | auto-merge — LP-025 ครบ |
+| `open-sse/utils/{stream,streamHandler}.js`, `chatCore/streamingHandler.js` | `onTerminal` / `onFinish` / `onActivity` | auto-merge — LP-023/026/035 ครบ |
+| `src/lib/db/schema.js` | เพิ่มคอลัมน์ `apiKeys` (limit/expiry/note) + index `idx_uh_key_ts` | auto-merge — `SCHEMA_VERSION` ยัง 2 ทั้งสองฝั่ง (คอลัมน์เพิ่มผ่าน `syncSchemaFromTables`) · คอลัมน์ LP-032 ครบ |
+| ที่เหลือ (`default.js`, `claude.js`, `capabilities.js`, `antigravity.js`, `executors/index.js`, `streamToJsonConverter.js`, `usageRepo.js`, `codex-tool-normalization`, `opencode-go-session` test) | เปลี่ยนคนละบล็อก | auto-merge — จำนวน marker `LP-0xx`/`Patch 1/2` เท่าเดิมทุกไฟล์ |
+
+### ผลประเมินรายแพตช์
+
+| Patch | ผล | หลักฐานที่ตรวจจริงใน v0.6.3 |
+|---|---|---|
+| LP-044 — Codex gpt-6.3-astra | **MODIFIED (CASE C)** | registry (Lite, low…max — ตรง `~/.codex/models_cache.json` `use_responses_lite: true`), identity 0.177.1, ราคา id หลัก → ใช้ของ upstream · upstream เปล่า: caps `gpt-6.3-astra` / `[1m]` = 1,050,000 ทั้งคู่, ราคา `[1m]` = null → คง caps 272K/872K + alias ราคา `[1m]` · เทสปรับใน `469c0da9` |
+| Patch 1 — strip effort suffix | KEPT | upstream เปล่า `codex/gpt-6.1-sol(high)` ctx 1,050,000 (แพตช์ 272,000) |
+| LP-008 / LP-009 / LP-039 — pricing | KEPT | upstream เปล่า: `gpt-6-astra-high` = null, `gpt-5.6-sol` input 5 (ทางการ 4), `claude-haiku-5-5(high)` input 1 (ควร 0.10) |
+| LP-025 — Codex `strict` | KEPT | `normalizeCodexTools` upstream เปลี่ยนแค่ข้อความ log / constraint (`#6040`) |
+| LP-032 — Sessions | KEPT (ปรับตาม refactor) | ดูตาราง conflict · `SCHEMA_VERSION` 2 |
+| LP-022 | KEPT (ปรับ) | retry ส่ง `clientRequestedStreaming` |
+| LP-003 / LP-004 / LP-021 | KEPT | `claude.js` upstream แก้แค่ MiniMax-M4 `output_config`; `default.js` เพิ่มแค่ refresh ของ opencode-go/zen |
+| LP-033 | KEPT | ยัง `pushState` (upstream ยัง `router.push`) |
+| แพตช์อื่นทั้งหมด (ACTIVE) | KEPT | ไฟล์ไม่ถูกแตะ หรือ auto-merge คนละบล็อก + เทสผ่าน |
+
+### Validation (2026-12-16)
+
+- **Deps:** upstream bump `ws`, `node-forge`, `dompurify`, override `cross-spawn`/`minimatch`, เพิ่ม `subset-font` (dev) → `npm install` ที่ root (added 7, changed 5) · `tests/` ใช้ `node_modules` เดิม
+- **Full suite:** HEAD (`469c0da9`) รันเดี่ยว **5,581 / 5,426 pass / 50 fail** · upstream เปล่า `v0.6.3` 5,411 / 5,256 / 50 → **ชุดที่แดงตรงกันทุกตัว** (แดงบน HEAD แต่เขียวบน upstream = 0, กลับกัน = 0) · รอบแรกที่รันสองชุดพร้อมกันมี timeout 5s เพิ่ม 2 ตัว (`muse-direct-responses`, `opencode-go-responses-nonstream` — test แรกของไฟล์ตอนเครื่องโหลดหนัก) รันเดี่ยวผ่าน · ชุดแดงเดิม: `oauth-cursor-auto-import` ×8, `token-refresh-generic` ×7, `golden-url-header` ×7, `qoder-proxy-replay` ×6, `translator-request-normalization` ×4, `codex-refresh-token` ×4 ฯลฯ
+- **เทสของ local patch** (25 ไฟล์ที่มี `LP-0xx`/`Patch 1/2`): **334/334 ผ่าน**
+- **Baselines:** `verify-oauth-urls` ตรง · `verify-alias` (`idToAlias`/`modelKeys` changed) และ `verify-providers` (3 diff: `claude.headers`, `qwencloud.transports`, `+ chatgpt`) — **เท่ากับ upstream เปล่าทุกจุด** (upstream ไม่ได้อัปเดต baseline เอง)
+- **ESLint** (ไฟล์ที่ merge/แพตช์แตะ): 0 error, 1 warning เดิม (`registry/codex.js`)
+- **Package:** ลบ `.next-cli-build` / `cli/app` ก่อน แล้ว `npm run cli:pack` จาก HEAD `469c0da9` (tree สะอาด) → exit 0 · `9router-0.6.3.tgz` (gitignored) **11,769,005 bytes**, SHA-256 `704be3600b0262d92aa3a36b0df98deb28619582a18f99966067729b92585de4`, 3,505 ไฟล์ · ตรวจ tarball: version 0.6.3; `0.177.1` มี / `0.177.3` = 0; `gpt-6.3-astra[1m]` มี; log LP-004 "by a native client" มี; LP-022 retry มี; `usageSessionId` มี · เล็กกว่า 0.5.131 ราว 3.7 MB เพราะ upstream `a6efec5f` subset icon font (font ใน static 4.0 MB → 376 KB)
+
+### Security notes ของ upstream v0.6.3
+
+ตรวจโดย agent read-only (อ่านโค้ด v0.6.3 จริง) + spot-check ข้อ MEDIUM-2 เอง — **ไม่มี HIGH** · การ resolve/แพตช์รอบนี้ไม่เปลี่ยน auth/credential/header · LP-044 ลด delta (identity เป็นของ upstream)
+- **MEDIUM — per-key limit (ใหม่ใน v0.6.1 `8c6fb55a`) ไม่ครอบทุก endpoint:** limit รวมจาก `usageHistory` ของ key (`apiKeysRepo.js:110-119`) แต่ TTS / STT / video / search / fetch / Gemini-native TTS ไม่เขียนแถว usage → key ที่ตั้ง $5/เดือนเรียก `/v1/audio/speech` หรือ `/v1/videos/generations` ได้ไม่จำกัด (gate access/expiry ครอบทุกเส้นแล้ว — ปัญหาคือยอดใช้) · ถ้าจะใช้ per-key limit กับ key ที่แจกคนอื่น ให้ถือว่าคุมได้เฉพาะ chat/embeddings/images
+- **MEDIUM (เดิม ตั้งแต่ v0.5.85 `b7446f8d`) — `/systemone` ข้าม gate API key ของ middleware:** rewrite `/systemone` → `/api/v1/systemone` (`next.config.mjs:92`) ไม่อยู่ใน `PUBLIC_PREFIXES` (`dashboardGuard.js:38`) → middleware ปล่อย `NextResponse.next()` · handler เช็ค key เฉพาะเมื่อ `requireApiKey` เปิด (`src/sse/handlers/systemone.js:49`) → caller ผ่าน tunnel/LAN ที่ไม่มี key ใช้เครดิต System One ได้ (เฉพาะเมื่อตั้ง provider นี้ไว้) · ยืนยันโค้ดแล้ว ไม่ได้ทดสอบ live
+- **LOW:** limit ตรวจก่อน request ไม่จองยอด (request พร้อมกัน / combo fallback เกินเพดานได้; model ไม่มีราคา = $0 ไม่ถึง limit) · ChatGPT OAuth callback (`src/lib/oauth/utils/server.js:1243`) จำ `client_id` `oaiapp_*` จาก query ก่อนตรวจ session (process ในเครื่องรบกวน sign-in ได้ในหน้าต่าง 5 นาที — plausible) · `PUT /api/keys/[id]` รับ `isActive` ไม่ตรวจชนิด · `/v1/videos/[id]` ไม่มี gate (แค่ poll)
+- **ตรวจแล้วปกติ:** `/api/keys*` อยู่หลัง dashboard auth (key holder แก้ limit ตัวเองไม่ได้) · middleware/keyAccess อ่าน key จากแหล่งเดียวกัน · expired key ถูกปฏิเสธที่ middleware · custom prompt pairs เป็นค่ากลางของ admin ไม่รั่วข้าม key · `/api/usage/stream` ต้อง auth · OAuth google-ai-plan bind 127.0.0.1 + ตรวจ state/Origin · executor ใหม่ (chatgpt, kimi, google-ai-plan, cursor) base URL คงที่ ไม่พบ SSRF · Cursor auto-import ใช้ `execFile` ค่าคงที่ (ALWAYS_PROTECTED + LOCAL_ONLY) · codex hold มีเพดาน 4 นาที / 256KB
+- ไม่ได้แก้ในรอบนี้ (นอกขอบเขต upgrade) — ผู้สมัคร LP แยก: เพิ่ม `/systemone` เข้า `PUBLIC_PREFIXES`; บันทึก usage ของ TTS/STT/video/search ต่อ key · ค้างจากรอบก่อน: fallback TLS wire ทิ้ง `strictProxy`, lazy install `wreq-js` ไม่ pin
 
 ## ตรวจ Local Patches เมื่ออัปเดตเป็น v0.5.131 — 2026-12-12
 
@@ -1980,7 +2035,9 @@ curl -s http://localhost:20128/v1/videos/generations -H "Authorization: Bearer $
 
 ## LP-044: Codex `gpt-6.3-astra` ใช้ไม่ได้ (400 `model_not_in_accessible_catalog`) + ไม่มีราคา/caps
 
-**Status:** ACTIVE · **Commit:** `14cd82a5` · **Implemented:** 2026-12-12 (รอบ v0.5.131) · **Upstream:** ยังไม่มี gpt-6.3 ทั้งใน `v0.5.131`, `v0.6.1` และ `upstream/master` (2026-12-12)
+**Status:** ACTIVE / **MODIFIED (v0.6.3, CASE C)** · **Commit:** `14cd82a5` (+ resolve ใน merge `33ce2bee`, เทส `469c0da9`) · **Implemented:** 2026-12-12 (รอบ v0.5.131) · **Upstream:** `07f4f3ac` "feat(codex): add GPT 6.3 Astra and bump the Codex identity to 0.177.1" (v0.6.2)
+
+> **v0.6.3 (2026-12-16):** upstream ลง `gpt-6.3-astra` / `[1m]` เป็น `responsesLite` + `GPT_6_LITE_THINKING_LEVELS` (low…max) — ตรงกับ catalog จริงของ Codex (`use_responses_lite: true`, effort ถึง max) ดีกว่าแบบเต็มของเรา · identity `0.177.1` (≥ 0.177.0 ที่ backend ต้องการ) · ราคา id หลักเท่ากับของเรา (+ backfill `gpt-6.2-astra`/`gpt-6.2-sol`) → **ถอด** registry, identity 0.177.3, ราคา id หลัก (ใช้ของ upstream) · **คงไว้:** caps `gpt-6.3-astra` 272K/128K + `[1m]` = `CODEX_EXTENDED_CAPS` 872K (upstream เปล่าได้ 1,050,000 จาก glob ทั้งคู่) และราคา `gpt-6.3-astra[1m]` = `MODEL_PRICING["gpt-6.3-astra"]` (upstream เปล่า = null → $0) · identity ลงจาก 0.177.3 → 0.177.1 (ยังผ่านเกณฑ์ ≥ 0.177.0 ตามที่ upstream ระบุ) ควรยืนยัน live หลังติดตั้ง · `gpt-6.2-sol[1m]` ฯลฯ ก็ยัง $0 บน upstream (นอกขอบเขตแพตช์นี้)
 
 **อาการ:** `cx/gpt-6.3-astra` → `server.log` 2026-12-12 10:17 `✗ ERROR 400` — `"The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account."` (`code: model_not_found`, `subreason: model_not_in_accessible_catalog`) ทั้งสองบัญชี Codex · ถ้าใช้ได้ก็จะถูกคิด **$0** (ไม่มีแถวราคา) และประกาศ context 1.05M (glob `*gpt-6*`) แทน window จริงของ Codex
 

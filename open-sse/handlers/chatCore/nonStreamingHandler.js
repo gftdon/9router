@@ -247,8 +247,11 @@ function translateProviderBodyToOpenAI(responseBody, targetFormat, sourceFormat,
 /**
  * Handle non-streaming response from provider.
  */
-export async function handleNonStreamingResponse({ providerResponse, provider, model, sourceFormat, targetFormat, body, stream, translatedBody, finalBody, requestStartTime, connectionId, apiKey, clientRawRequest, onRequestSuccess, reqLogger, toolNameMap, customToolNames, trackDone, appendLog, pxpipe, reqTag, log, usageSessionId, clientTool }) {
-  trackDone();
+export async function handleNonStreamingResponse(options) {
+  return readNonStreamingResponse(options).finally(options.trackDone);
+}
+
+async function readNonStreamingResponse({ providerResponse, provider, model, sourceFormat, targetFormat, body, stream, translatedBody, finalBody, requestStartTime, connectionId, apiKey, clientRawRequest, onRequestSuccess, reqLogger, toolNameMap, customToolNames, appendLog, pxpipe, reqTag, log, usageSessionId, clientTool }) {
   const contentType = providerResponse.headers.get("content-type") || "";
   let responseBody;
 
